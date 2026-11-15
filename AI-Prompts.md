@@ -17,3 +17,10 @@ pin all the tool and runtime versions in the mise.toml
 
 for each tool, lookup best practice configurations and add the config file.
 ```
+
+```text
+I want to define a Dockerfile for a Fastapi python application using a distroless image.
+
+do some research for officially supported distroless images that are python ready. if there are none,
+then find some sources on how to setup a distroless python image.
+```

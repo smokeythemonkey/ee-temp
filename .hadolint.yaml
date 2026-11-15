@@ -3,3 +3,4 @@ failure-threshold: warning
 trustedRegistries:
   - docker.io
   - ghcr.io
+  - gcr.io
