@@ -1,0 +1,17 @@
+amends "package://github.com/jdx/hk/releases/download/v2.11.1/hk@2.11.1#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.11.1/hk@2.11.1#/Builtins.pkl"
+// Using a coding agent? See https://hk.jdx.dev/agents
+
+steps {
+    ["ruff"] = Builtins.ruff
+    ["ruff-format"] = (Builtins.ruff_format) {
+        depends = "ruff"
+    }
+    ["ty"] = Builtins.ty
+    ["hadolint"] = Builtins.hadolint
+    ["gitleaks"] = Builtins.gitleaks
+    ["pytest"] = new Step {
+        glob = List("src/**/*.py")
+        check = "uv run pytest"
+    }
+}
