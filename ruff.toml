@@ -1,0 +1,25 @@
+target-version = "py312"
+line-length = 88
+
+[lint]
+select = [
+    "E4",   # import-related errors
+    "E7",   # statement errors
+    "E9",   # syntax/runtime errors
+    "F",    # pyflakes
+    "I",    # isort
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "SIM",  # flake8-simplify
+    "C4",   # flake8-comprehensions
+    "PIE",  # flake8-pie
+    "RET",  # flake8-return
+    "RUF",  # ruff-specific rules
+]
+
+[lint.isort]
+known-first-party = []
+
+[format]
+quote-style = "double"
+indent-style = "space"

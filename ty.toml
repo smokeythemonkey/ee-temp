@@ -1,0 +1,10 @@
+[environment]
+python-version = "3.12"
+root = ["."]
+
+[src]
+include = ["**/*.py", "**/*.pyi"]
+
+[terminal]
+output-format = "full"
+error-on-warning = true
