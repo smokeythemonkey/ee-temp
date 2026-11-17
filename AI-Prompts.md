@@ -24,3 +24,9 @@ I want to define a Dockerfile for a Fastapi python application using a distroles
 do some research for officially supported distroless images that are python ready. if there are none,
 then find some sources on how to setup a distroless python image.
 ```
+
+```text
+Review the implementation, focus on consistency in naming, simple implementation and fulfilment of the specification found in README.md.
+
+List out issues and necessary fixes for me to review.
+```
