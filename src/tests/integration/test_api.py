@@ -1,10 +1,10 @@
-async def test_healthz_returns_ok(client):
+async def test_healthz_endpoint_reports_service_healthy(client):
     response = await client.get("/healthz")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
 
 
-async def test_get_octocat_gists_returns_public_gists(client):
+async def test_username_endpoint_returns_octocats_public_gists(client):
     response = await client.get("/octocat")
     assert response.status_code == 200
     gists = response.json()
@@ -21,7 +21,7 @@ async def test_get_octocat_gists_returns_public_gists(client):
             assert gist_file["raw_url"].startswith("https://")
 
 
-async def test_get_user_with_many_gists_returns_them(client):
+async def test_username_endpoint_returns_all_gists_for_user_with_many(client):
     response = await client.get("/defunkt")
     assert response.status_code == 200
     gists = response.json()
@@ -34,7 +34,7 @@ async def test_get_user_with_many_gists_returns_them(client):
     assert all(isinstance(name, str) and name for name in filenames)
 
 
-async def test_get_unknown_user_returns_404(client):
+async def test_username_endpoint_returns_404_for_unknown_user(client):
     response = await client.get("/this-user-should-not-exist-9f8e7d6c5b")
     assert response.status_code == 404
     assert "not found" in response.json()["detail"].lower()
