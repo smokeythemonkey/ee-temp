@@ -1,28 +1,9 @@
 ## :warning: Please read these instructions carefully and entirely first
 
-## Running the solution
-
-```sh
-# build and run the API on port 8080
-docker build -t github-gists .
-docker run --rm -p 8080:8080 github-gists
-
-# optionally pass a GitHub token to raise rate limits
-docker run --rm -p 8080:8080 -e GITHUB_TOKEN=ghp_... github-gists
-
-# query a user's public gists
-curl http://localhost:8080/octocat
-```
-
-Run the tests (unit tests are offline; integration tests build the image, start it on localhost:8080, and hit the live GitHub API):
-
-````sh
-uv run pytest
-```* Clone this repository to your local machine.
-* Use your IDE of choice to complete the assignment.
-* When you have completed the assignment, you need to  push your code to this repository and [mark the assignment as completed by clicking here](https://app.snapcode.review/submission_links/1e6d5a6a-da76-4272-b75d-86d780baaeb3).
-* Once you mark it as completed, your access to this repository will be revoked. Please make sure that you have completed the assignment and pushed all code from your local machine to this repository before you click the link.
-````
+- Clone this repository to your local machine.
+- Use your IDE of choice to complete the assignment.
+- When you have completed the assignment, you need to push your code to this repository and [mark the assignment as completed by clicking here](https://app.snapcode.review/submission_links/1e6d5a6a-da76-4272-b75d-86d780baaeb3).
+- Once you mark it as completed, your access to this repository will be revoked. Please make sure that you have completed the assignment and pushed all code from your local machine to this repository before you click the link.
 
 ## Operability Take-Home Exercise
 
@@ -68,3 +49,23 @@ Equal Experts
 [^1]: For example Go, Python or Ruby but not Bash or Powershell.
 
 [^2]: <https://docs.github.com/en/rest/gists/gists?apiVersion=2022-11-28>
+
+# Running the solution
+
+```sh
+# build and run the API on port 8080
+docker build -t github-gists .
+docker run --rm -p 8080:8080 github-gists
+
+# optionally pass a GitHub token to raise rate limits
+docker run --rm -p 8080:8080 -e GITHUB_TOKEN=ghp_... github-gists
+
+# query a user's public gists
+curl http://localhost:8080/octocat
+```
+
+Run the tests (unit tests are offline; integration tests build the image, start it on localhost:8080, and hit the live GitHub API):
+
+```sh
+uv run pytest
+```

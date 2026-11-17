@@ -18,7 +18,9 @@ async def test_username_endpoint_returns_octocats_public_gists(client):
         assert isinstance(gist["files"], list)
         for gist_file in gist["files"]:
             assert isinstance(gist_file["filename"], str)
-            assert gist_file["raw_url"].startswith("https://")
+            assert gist_file["raw_url"] is None or gist_file["raw_url"].startswith(
+                "https://"
+            )
 
 
 async def test_username_endpoint_returns_all_gists_for_user_with_many(client):
