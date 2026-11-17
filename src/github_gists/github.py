@@ -29,7 +29,7 @@ class GithubUnavailable(GithubError):
 @dataclass(frozen=True)
 class GistFile:
     filename: str
-    raw_url: str
+    raw_url: str | None
 
 
 @dataclass(frozen=True)
