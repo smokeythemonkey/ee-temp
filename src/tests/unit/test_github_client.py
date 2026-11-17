@@ -1,3 +1,5 @@
+import time
+
 import httpx2 as httpx
 import pytest
 
@@ -7,6 +9,9 @@ from github_gists.github import (
     Gist,
     GithubClient,
     GithubError,
+    GithubRateLimited,
+    GithubUnavailable,
+    GithubUserNotFound,
 )
 
 
@@ -59,6 +64,29 @@ def respond_not_found(request: httpx.Request) -> httpx.Response:
 
 def respond_server_error(request: httpx.Request) -> httpx.Response:
     return httpx.Response(500, json={"message": "Server Error"})
+
+
+def respond_rate_limited_primary(request: httpx.Request) -> httpx.Response:
+    return httpx.Response(
+        403,
+        json={"message": "API rate limit exceeded"},
+        headers={
+            "x-ratelimit-remaining": "0",
+            "x-ratelimit-reset": "1770000000",
+        },
+    )
+
+
+def respond_rate_limited_secondary(request: httpx.Request) -> httpx.Response:
+    return httpx.Response(
+        429,
+        json={"message": "You have exceeded a secondary rate limit"},
+        headers={"retry-after": "30"},
+    )
+
+
+def respond_403_without_rate_limit_headers(request: httpx.Request) -> httpx.Response:
+    return httpx.Response(403, json={"message": "Forbidden"})
 
 
 async def test_get_user_gists_returns_parsed_gists():
@@ -116,3 +144,64 @@ async def test_client_without_token_omits_authorization_header():
     await client.get_user_gists("octocat")
 
     assert "authorization" not in seen
+
+
+async def test_get_user_gists_raises_rate_limited_on_primary_limit():
+    with pytest.raises(GithubRateLimited):
+        await build_client(respond_rate_limited_primary).get_user_gists("octocat")
+
+
+async def test_get_user_gists_raises_rate_limited_on_secondary_limit():
+    with pytest.raises(GithubRateLimited) as exc_info:
+        await build_client(respond_rate_limited_secondary).get_user_gists("octocat")
+
+    assert exc_info.value.retry_after == 30
+
+
+async def test_rate_limited_retry_after_falls_back_to_reset_header():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            403,
+            headers={
+                "x-ratelimit-remaining": "0",
+                "x-ratelimit-reset": str(int(time.time()) + 120),
+            },
+        )
+
+    with pytest.raises(GithubRateLimited) as exc_info:
+        await build_client(handler).get_user_gists("octocat")
+
+    assert 119 <= exc_info.value.retry_after <= 120
+
+
+async def test_rate_limited_retry_after_defaults_to_60():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(403, headers={"x-ratelimit-remaining": "0"})
+
+    with pytest.raises(GithubRateLimited) as exc_info:
+        await build_client(handler).get_user_gists("octocat")
+
+    assert exc_info.value.retry_after == 60
+
+
+async def test_403_without_rate_limit_headers_is_not_rate_limited():
+    with pytest.raises(GithubUnavailable):
+        await build_client(respond_403_without_rate_limit_headers).get_user_gists(
+            "octocat"
+        )
+
+
+async def test_get_user_gists_raises_user_not_found_on_400():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(400, json={"message": "Bad Request"})
+
+    with pytest.raises(GithubUserNotFound):
+        await build_client(handler).get_user_gists("bad-user")
+
+
+async def test_get_user_gists_raises_unavailable_on_timeout():
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("timed out", request=request)
+
+    with pytest.raises(GithubUnavailable):
+        await build_client(handler).get_user_gists("octocat")
